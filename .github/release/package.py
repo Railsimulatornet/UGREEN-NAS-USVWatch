@@ -27,7 +27,10 @@ def validate_config():
     if len({asset['name'] for asset in CONFIG['assets']}) != len(CONFIG['assets']):
         raise ValueError('Duplicate asset names')
     for path, marker in CONFIG.get('version_markers', {}).items():
-        if marker not in (ROOT / path).read_text(encoding='utf-8-sig'):
+        text = (ROOT / path).read_text(encoding='utf-8-sig')
+        marker = marker.replace('{version}', VERSION)
+        markers = text.splitlines() if path.endswith(('.py', '.sh')) else text
+        if marker not in markers:
             raise ValueError('Source version mismatch: ' + path)
     for path in CONFIG.get('unchanged_paths', []):
         previous = subprocess.check_output(['git', 'show', CONFIG['previous_tag'] + ':' + path], cwd=ROOT)
@@ -62,6 +65,15 @@ def build_package(asset, previous, output):
             subprocess.run(['pdfinfo', str(ROOT / source)], check=True, stdout=subprocess.DEVNULL)
         for name in matches:
             contents[name] = updated[name] = data
+    # These two files were added by the previous release build.
+    if 'VERSION' in contents and contents.pop('VERSION').strip() != CONFIG['previous_tag'][1:].encode('ascii'):
+        raise ValueError('Previous package version mismatch')
+    if 'RELEASE_NOTES.md' in contents:
+        previous_notes = subprocess.check_output(
+            ['git', 'show', CONFIG['previous_tag'] + ':.github/release-notes.md'], cwd=ROOT)
+        if contents.pop('RELEASE_NOTES.md').replace(b'\r\n', b'\n') != previous_notes.replace(b'\r\n', b'\n'):
+            raise ValueError('Previous package release notes mismatch')
+
     # Update existing README and license; do not silently retain old executable or configuration files.
     for name in list(contents):
         basename = PurePosixPath(name).name

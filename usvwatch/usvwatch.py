@@ -33,6 +33,8 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+SCRIPT_VERSION = "2.0.5"
+
 
 # ---------------------------
 # i18n strings
@@ -774,6 +776,7 @@ def should_send_resend(last_sent_iso: Optional[str], resend_minutes: int) -> boo
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="USVWatch - UPS/USV status mail notifier via NUT.")
+    parser.add_argument("--version", action="version", version=SCRIPT_VERSION)
     parser.add_argument("--env", dest="env_file", default="", help="Path to env file (default: ./usvwatch.env next to script)")
     parser.add_argument("--print-status", action="store_true", help="Print current UPS vars as JSON and exit")
     parser.add_argument("--test-mail", action="store_true", help="Send a test mail and exit")
