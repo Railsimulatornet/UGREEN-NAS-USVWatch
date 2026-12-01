@@ -91,7 +91,6 @@ jobs:
           [[ "$tag" =~ ^[vV][0-9]+\.[0-9]+\.[0-9]+$ ]]
           mapfile -t assets < <(jq -r '.assets[].name' release.json)
           [[ ${#assets[@]} -gt 0 ]]
-          if [[ "$(jq -r .checksums_asset release.json)" == true ]]; then assets+=(SHA256SUMS); fi
           refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag")
           [[ "$(jq --arg tag "refs/tags/$tag" '[.[] | select(.ref == $tag)] | length' <<< "$refs")" == 0 ]]
           existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s --arg tag "$tag" '[.[][] | select(.tag_name == $tag)] | length')

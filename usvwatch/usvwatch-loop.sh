@@ -175,8 +175,9 @@ case "$1" in
   restart) restart ;;
   status) status ;;
   tail) show_tail ;;
+  --version) exec "$PY" "$SCRIPT" --version ;;
   *)
-    echo "Usage: $0 {start|stop|restart|status|tail}"
+    echo "Usage: $0 {start|stop|restart|status|tail|--version}"
     exit 2
     ;;
 esac
