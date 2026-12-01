@@ -1,17 +1,17 @@
 {
-  "version": "2.0.5",
-  "tag": "V2.0.5",
-  "previous_tag": "V2.0.4",
-  "title": "USVWatch v2.0.5",
+  "version": "2.0.4",
+  "tag": "V2.0.4",
+  "previous_tag": "V2.0.3",
+  "title": "USVWatch v2.0.4",
   "version_markers": {
     "README.md": "**V{version}**",
     "usvwatch/usvwatch.py": "SCRIPT_VERSION = \"{version}\""
   },
   "assets": [
     {
-      "previous": "USVWatch_V2.0.4_DE_EN.zip",
-      "name": "USVWatch_V2.0.5_DE_EN.zip",
-      "sha256": "f9d86730bacfa897b12dfcdf3d98490aebcf7fd42f1d7365bb52da375b4feb9a",
+      "previous": "USVWatch_V2.0.3_DE_EN.zip",
+      "name": "USVWatch_V2.0.4_DE_EN.zip",
+      "sha256": "5d288de4644ddee597c97a3d7d4cc7b4e3f3317ae109b396d553afe3778a9077",
       "sources": {
         "usvwatch/usvwatch.py": [
           "usvwatch.py"
