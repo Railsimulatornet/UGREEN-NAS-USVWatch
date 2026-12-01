@@ -1,6 +1,4 @@
-- Fehlgeschlagene Benachrichtigungen werden beim nächsten Lauf erneut versucht, solange die Meldung noch relevant ist.
-- Eine ausdrücklich konfigurierte USV wird nicht mehr durch ein anderes Gerät ersetzt, wenn sie nicht gefunden wird.
-- Status „RB“ korrekt als „Batterie ersetzen“ übersetzt.
-- Skriptversion 2.0.4 mit `--version` anzeigen.
+- Netzwerk-USVs mit Standard-UPS-MIB lassen sich jetzt direkt per SNMPv2c oder SNMPv3 abfragen.
+- Das Handbuch wurde neu gestaltet. Mit Schnellstart, Inhaltsverzeichnis und Raspberry-Pi-Anleitung.
 
 Die eigene `usvwatch.env` beim Update behalten.

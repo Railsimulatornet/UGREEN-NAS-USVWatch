@@ -35,7 +35,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-SCRIPT_VERSION = "2.0.4"
+SCRIPT_VERSION = "2.1.0"
 
 
 # ---------------------------

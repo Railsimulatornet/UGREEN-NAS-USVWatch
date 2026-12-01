@@ -178,7 +178,7 @@ Ein [englischer Beispielreport](Screens/USVWatchv1EN.jpg) ist ebenfalls vorhande
 | [Screens/](Screens/) | Projektbild und Beispielreports. |
 | [USVWatch_Handbuch_Manual_DE-EN_v2.pdf](USVWatch_Handbuch_Manual_DE-EN_v2.pdf) | Ausführliches Handbuch auf Deutsch und Englisch. |
 
-Aktuelles Paket: **V2.0.4**. Die Skriptversion lässt sich mit `python3 usvwatch.py --version` anzeigen. Das Handbuch behält seinen bisherigen Dateinamen.
+Aktuelles Paket: **V2.1.0**. Die Skriptversion lässt sich mit `python3 usvwatch.py --version` anzeigen. Das Handbuch behält seinen bisherigen Dateinamen.
 
 ### Lizenz
 
@@ -355,7 +355,7 @@ German examples show [battery operation](Screens/USVWatchv1DE2.jpg) and [restore
 | [Screens/](Screens/) | Project image and sample reports. |
 | [USVWatch_Handbuch_Manual_DE-EN_v2.pdf](USVWatch_Handbuch_Manual_DE-EN_v2.pdf) | Detailed German and English manual. |
 
-Current package: **V2.0.4**. Run `python3 usvwatch.py --version` to display the script version. The manual retains its existing filename.
+Current package: **V2.1.0**. Run `python3 usvwatch.py --version` to display the script version. The manual retains its existing filename.
 
 ### License
 
