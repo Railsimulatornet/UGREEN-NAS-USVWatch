@@ -9,11 +9,11 @@
 
 ## Deutsch
 
-USVWatch liest den Zustand einer USV über den NUT-Dienst von UGOS Pro aus. Bei Ereignissen oder erreichten Schwellwerten versendet das Python-Skript einen Outlook-freundlichen HTML-Report per E-Mail.
+USVWatch liest den Zustand einer USV über den NUT-Dienst von UGOS Pro oder direkt per SNMP aus. Bei Ereignissen oder erreichten Schwellwerten versendet das Python-Skript einen Outlook-freundlichen HTML-Report per E-Mail.
 
 ### Funktionen
 
-- NUT-Abfrage über den USV-Dienst, standardmäßig unter `127.0.0.1:3493`.
+- NUT als Standard unter `127.0.0.1:3493`. Optional direkter SNMP-Abruf ohne NUT-Server.
 - Meldungen bei Batteriebetrieb, Rückkehr der Netzspannung, kritischer Batterie und Erreichbarkeitsproblemen.
 - Einstellbare Schwellwerte für Akkuladung und verbleibende Laufzeit.
 - Gespeicherter Status gegen wiederholte Meldungen, mit optionalem erneutem Versand.
@@ -25,7 +25,7 @@ USVWatch liest den Zustand einer USV über den NUT-Dienst von UGOS Pro aus. Bei 
 
 ### Voraussetzungen
 
-- UGREEN NAS mit aktiviertem USV-/UPS-Dienst und erreichbarem NUT-Server.
+- UGREEN NAS mit erreichbarem NUT-Server oder Netzwerk-USV mit UPS-MIB und Net-SNMP (`snmpget`) auf dem System, das USVWatch ausführt.
 - Python 3; der Loop verwendet standardmäßig `/usr/bin/python3`.
 - Schreibrechte für Statusdateien, PID-Datei und Log.
 - SMTP-Zugang für den Mailversand.
@@ -36,7 +36,7 @@ Die reine Statusabfrage und die Liste der NUT-Befehle benötigen keine SMTP-Konf
 
 1. Lade das aktuelle Paket unter [Releases](https://github.com/Railsimulatornet/UGREEN-NAS-USVWatch/releases/latest) herunter.
 2. Kopiere den **Inhalt** des Ordners `usvwatch/` direkt in deinen Zielordner, zum Beispiel `/volume2/docker/usvwatch/`.
-3. Bearbeite dort `usvwatch.env`. Prüfe den NUT-Zugang und setze für den Mailversand mindestens `SMTP_HOST`, `MAIL_FROM` und `MAIL_TO`. Passe Port, TLS-Modus und Zugangsdaten an deinen Mailserver an.
+3. Bearbeite dort `usvwatch.env`. Prüfe die NUT- oder SNMP-Verbindung und setze für den Mailversand mindestens `SMTP_HOST`, `MAIL_FROM` und `MAIL_TO`. Passe Port, TLS-Modus und Zugangsdaten an deinen Mailserver an.
 4. Prüfe den aktuellen USV-Status und den Mailversand:
 
 ```bash
@@ -79,6 +79,20 @@ Die vollständige Konfiguration steht in [usvwatch/usvwatch.env](usvwatch/usvwat
 | Wertefilter | `ALL_VARS_INCLUDE_REGEX` und `ALL_VARS_EXCLUDE_REGEX` filtern die Tabelle mit den USV-Werten. |
 
 Ein relativer `STATE_DIR` bezieht sich auf das aktuelle Arbeitsverzeichnis. Der Loop wechselt dafür in den Skriptordner. Bei eigenen Cron-Aufrufen solltest du ebenfalls zuerst in diesen Ordner wechseln oder einen absoluten Statuspfad setzen.
+
+### Direkter SNMP-Abruf
+
+Setze `UPS_SOURCE=snmp`, `SNMP_HOST` auf die Netzwerkadresse der USV und `SNMP_CONFIG_DIR` auf den Ordner mit deiner privaten Net-SNMP-Datei `snmp.conf`. Standard sind UDP-Port 161 und SNMPv3 mit Authentifizierung und Verschlüsselung. Der Client `snmpget` muss im Suchpfad von USVWatch liegen.
+
+    defSecurityName USV-LESER
+    defAuthType SHA-256
+    defAuthPassphrase DEIN_AUTH_PASSWORT
+    defPrivType AES
+    defPrivPassphrase DEIN_PRIV_PASSWORT
+
+Passe die Verfahren an die USV an und beschränke die Datei auf das ausführende Konto (`chmod 600`). Bei Geräten mit SNMPv2c setze `SNMP_VERSION=2c` und verwende in `snmp.conf` nur `defCommunity DEINE_LESENDE_COMMUNITY`. SNMPv2c überträgt die Community unverschlüsselt und gehört in ein vertrauenswürdiges lokales Netz.
+
+`python3 usvwatch.py --print-status` prüft die Verbindung ohne Mailversand. USVWatch liest den Status nach [UPS-MIB (RFC 1628)](https://www.rfc-editor.org/rfc/rfc1628). Akkuladung und Restlaufzeit erscheinen, wenn das Gerät sie liefert. USV-Kommandos gehören zum NUT-Modus. Abschaltregeln werden separat in UGOS verwaltet.
 
 ### Einzellauf und CLI
 
@@ -174,11 +188,11 @@ Copyright © 2026 **Roman Glos / Railsimulatornet**.
 
 ## English
 
-USVWatch reads UPS status through the UGOS Pro NUT service. When events occur or thresholds are reached, the Python script sends an Outlook-friendly HTML report by email.
+USVWatch reads UPS status through the UGOS Pro NUT service or directly via SNMP. When events occur or thresholds are reached, the Python script sends an Outlook-friendly HTML report by email.
 
 ### Features
 
-- NUT queries through the UPS service, using `127.0.0.1:3493` by default.
+- NUT by default at `127.0.0.1:3493`. Optional direct SNMP polling without a NUT server.
 - Notifications for battery operation, restored mains power, a critical battery and reachability problems.
 - Configurable thresholds for battery charge and remaining runtime.
 - Stored state to limit repeated notifications, with optional resending.
@@ -190,7 +204,7 @@ USVWatch reads UPS status through the UGOS Pro NUT service. When events occur or
 
 ### Requirements
 
-- UGREEN NAS with its UPS service enabled and an accessible NUT server.
+- UGREEN NAS with an accessible NUT server, or a network UPS with UPS-MIB and Net-SNMP (`snmpget`) on the system running USVWatch.
 - Python 3; the wrapper uses `/usr/bin/python3` by default.
 - Write access for state files, the PID file and the log.
 - SMTP access for email delivery.
@@ -201,7 +215,7 @@ Status-only queries and listing NUT commands do not require SMTP configuration.
 
 1. Download the current package from [Releases](https://github.com/Railsimulatornet/UGREEN-NAS-USVWatch/releases/latest).
 2. Copy the **contents** of the `usvwatch/` folder directly to your destination, for example `/volume2/docker/usvwatch/`.
-3. Edit `usvwatch.env` there. Check NUT access and set at least `SMTP_HOST`, `MAIL_FROM` and `MAIL_TO` for email delivery. Match the port, TLS mode and credentials to your mail server. Use `USVWATCH_LANG=en` for English emails.
+3. Edit `usvwatch.env` there. Check the NUT or SNMP connection and set at least `SMTP_HOST`, `MAIL_FROM` and `MAIL_TO` for email delivery. Match the port, TLS mode and credentials to your mail server. Use `USVWATCH_LANG=en` for English emails.
 4. Check current UPS status and email delivery:
 
 ```bash
@@ -244,6 +258,20 @@ The complete configuration is provided in [usvwatch/usvwatch.env](usvwatch/usvwa
 | Value filters | `ALL_VARS_INCLUDE_REGEX` and `ALL_VARS_EXCLUDE_REGEX` filter the UPS-value table. |
 
 A relative `STATE_DIR` refers to the current working directory. The wrapper changes into the script directory. For custom cron commands, also change to that directory first or set an absolute state path.
+
+### Direct SNMP polling
+
+Set `UPS_SOURCE=snmp`, `SNMP_HOST` to the UPS network address and `SNMP_CONFIG_DIR` to the directory containing your private Net-SNMP `snmp.conf`. The defaults are UDP port 161 and SNMPv3 with authentication and encryption. The `snmpget` client must be in USVWatch's executable search path.
+
+    defSecurityName UPS-READER
+    defAuthType SHA-256
+    defAuthPassphrase YOUR_AUTH_PASSWORD
+    defPrivType AES
+    defPrivPassphrase YOUR_PRIV_PASSWORD
+
+Match the algorithms to the UPS and restrict the file to the account running USVWatch (`chmod 600`). For SNMPv2c, set `SNMP_VERSION=2c` and use only `defCommunity YOUR_READ_ONLY_COMMUNITY` in `snmp.conf`. SNMPv2c sends the community unencrypted and belongs on a trusted local network.
+
+`python3 usvwatch.py --print-status` checks the connection without sending email. USVWatch reads status through [UPS-MIB (RFC 1628)](https://www.rfc-editor.org/rfc/rfc1628). Charge and remaining runtime appear when reported by the UPS. UPS commands require NUT mode. Shutdown rules are managed separately in UGOS.
 
 ### One-time runs and CLI
 
