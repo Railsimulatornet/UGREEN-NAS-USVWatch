@@ -1,6 +1,8 @@
 name: Python checks
 
 on:
+  schedule:
+    - cron: '29 4 * * 3'
   push:
     branches: [main]
     paths: ['VERSION', '.github/release.json', '.github/release/**', '.github/release-notes.md', 'usvwatch/**', 'tests/**', '.github/workflows/python-checks.yml', '.github/dependabot.yml']
